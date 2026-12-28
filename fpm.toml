@@ -1,7 +1,37 @@
 name = "simple-lunar-ephemeris"
 version = "0.1.0"
-license = "license"
+license = "BSD-3-Clause"
 author = "Jacob Williams"
 maintainer = "jacobwilliams@users.noreply.github.com"
 copyright = "Copyright 2026, Jacob Williams"
+description = "A simple lunar ephemeris: short sine series fitted to JPL's DE440"
 
+# The library has no dependencies. pepper (reads the kernel) and fplotlib
+# (plots) belong to the generator and the tests only.
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+
+[[executable]]
+name = "generate"
+source-dir = "app"
+main = "main.f90"
+[executable.dependencies]
+pepper = { git = "https://github.com/jacobwilliams/pepper", tag = "0.2.0" }
+fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "af88f2d5f25c36e9c0fa25f1b17b3adce063a8c9" }
+
+[dev-dependencies]
+pepper = { git = "https://github.com/jacobwilliams/pepper", tag = "0.2.0" }
+
+# fpm compiles dependencies with the root package's flags. pepper needs
+# -frecursive and -ffp-contract=off. -fopenmp runs the frequency scan and the
+# error statistics in parallel; the code also works without it.
+[features]
+platform.gfortran.flags = "-O3 -fopenmp -frecursive -ffp-contract=off"
+
+[profiles]
+default = ["platform"]

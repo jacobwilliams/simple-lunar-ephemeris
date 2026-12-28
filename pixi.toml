@@ -8,3 +8,11 @@ version = "0.1.0"
 [dependencies]
 gfortran = ">=16.2.0,<16.3"
 fpm = ">=0.14.0,<0.15"
+python = ">=3.10"
+
+[tasks]
+get-kernels = { cmd = "python tools/get_kernels.py", description = "Download the DE440 kernel from NAIF into data/" }
+build = { cmd = "fpm build", description = "Build the library and the generator" }
+test = { cmd = "fpm test", description = "Run the tests (the DE440 ones are skipped without the kernel)" }
+generate = { cmd = "fpm run generate -- --output src/lunar_series_de440.f90", description = "Refit the series to DE440 and rewrite the coefficients module" }
+plots = { cmd = "fpm run generate -- --plots media", description = "Refit the series and write the README's plots into media/" }

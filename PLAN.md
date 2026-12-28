@@ -90,14 +90,13 @@ fplotlib = { git = "https://github.com/fortran-lang/fplotlib", rev = "af88f2d5f2
 # fpm compiles dependencies with the root package's flags. pepper needs
 # -frecursive and -ffp-contract=off.
 [features]
-platform.gfortran.flags = "-O3 -frecursive -ffp-contract=off"
+platform.gfortran.flags = "-O3 -fopenmp -frecursive -ffp-contract=off"
 
 [profiles]
 default = ["platform"]
 ```
 
-The tests also need pepper, as a dev-dependency. That part has not been tried
-yet.
+The tests also use pepper, as a dev-dependency.
 
 ## Kernel data
 
@@ -128,15 +127,15 @@ taken from another local project, and never committed.
 
 ## Steps
 
-- [ ] **1. Project setup.** `fpm.toml` (dependencies and flags above, license),
+- [x] **1. Project setup.** `fpm.toml` (dependencies and flags above, license),
       `pixi.toml` (Python, tasks) and `.gitignore`.
-- [ ] **2. Kernel download.** `tools/get_kernels.py` and its pixi task.
-- [ ] **3. Evaluator** (`src/`). A series type with any number of terms per axis,
+- [x] **2. Kernel download.** `tools/get_kernels.py` and its pixi task.
+- [x] **3. Evaluator** (`src/`). A series type with any number of terms per axis,
       position, and analytic velocity. Includes the new coefficients and the
       paper's.
-- [ ] **4. Fitter** (`src/`). The method above. Takes arrays of times and
+- [x] **4. Fitter** (`src/`). The method above. Takes arrays of times and
       coordinates, returns terms, and does no file access.
-- [ ] **5. Generator** (`app/`).
+- [x] **5. Generator** (`app/`).
   - Get geometric Moon-from-Earth states with
     `ctx%spkgeo(301, et, 'J2000', 399, state, lt)`, where `et` is TDB seconds
     from J2000. No leap-second kernel is needed.
@@ -146,7 +145,7 @@ taken from another local project, and never committed.
   - Options for kernel path, dates and number of terms. The default kernel is
     `data/de440s.bsp`. If it is missing, stop and say to run
     `pixi run get-kernels`.
-- [ ] **6. Plots** (`app/`, turned on by an option).
+- [x] **6. Plots** (`app/`, turned on by an option).
   - Spectrum of X, Y and Z with the fitted frequencies marked, like the paper's
     Figure 1. It reuses the frequency scan, so no FFT is needed. Apply a Hann
     window, for the plot only, to sharpen the peaks.
@@ -154,13 +153,13 @@ taken from another local project, and never committed.
   - Error against number of terms.
   - Check that axis labels are not clipped, as they were in the trial plots. Try
     `tight_layout` or `bbox_inches="tight"`.
-- [ ] **7. Tests** (`test/`).
+- [x] **7. Tests** (`test/`).
   - Without the kernel: recover known synthetic sinusoids, match
     [references/slunar.f90](references/slunar.f90) with the paper's
     coefficients, and check velocity against finite differences.
   - With the kernel: reproduce the errors in "Prototype results". If the kernel
     is missing, print a clear "skipped" message.
-- [ ] **8. README.** Download, build, usage, results and plots.
+- [x] **8. README.** Download, build, usage, results and plots.
 
 Later, if wanted: more terms per axis, or a joint refinement of all terms.
 

@@ -24,7 +24,7 @@ program test_de440
    new = de440_series()
 
    call sample(2**20)
-   call check_errors(new, 0.3356_wp, 0.9830_wp, 'new series')
+   call check_errors(new, 0.0387_wp, 0.1717_wp, 'new series')
    call check_errors(simpson_series(), 0.3492_wp, 1.0658_wp, 'paper''s coefficients')
 
    call sample(2**16)

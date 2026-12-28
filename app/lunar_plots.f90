@@ -3,7 +3,7 @@ module lunar_plots
 
    use simple_lunar_ephemeris, only: wp, lunar_series, lunar_errors, scan_frequencies, angle_between
    use fplotlib, only: figure, subplot, plot, semilogy, scatter, title, xlabel, ylabel, xlim, ylim, &
-                       grid, legend, spines, xticks, tight_layout, savefig, status_t
+                       grid, legend, spines, xticks, set_yscale, tight_layout, savefig, status_t
 
    implicit none
    private
@@ -24,25 +24,34 @@ contains
       character(len=1), parameter :: axis(3) = ['X', 'Y', 'Z']
       real(wp), parameter :: two_pi = 2.0_wp*acos(-1.0_wp)
       real(wp), allocatable :: window(:), w(:), amplitude(:), gain(:)
+      character(len=5), allocatable :: labels(:)
+      real(wp) :: top
       integer :: i, k
 
       ! A Hann window narrows the skirts of the peaks. Its mean is 1/2, hence
       ! the factor of 2.
       window = 2.0_wp*0.5_wp*(1.0_wp - cos(two_pi*(t - t(1))/(t(size(t)) - t(1))))
 
+      ! show a little more than the range of the fitted terms
+      top = 1.08_wp*maxval(series%w)
+      allocate (labels(0:int(top/5000.0_wp)))
+      do i = 0, ubound(labels, 1)
+         write (labels(i), '(i0)') 5000*i
+      end do
+
       call figure(figsize=[8.0_wp, 7.5_wp])
       do k = 1, 3
          call scan_frequencies(t, x(:, k)*window, w, amplitude, gain)
          call subplot(3, 1, k)
          call semilogy(w, amplitude, color=blue, lw=1.0_wp, label='DE440 spectrum')
-         call scatter(series%w(:, k), series%a(:, k), s=30.0_wp, c=orange, label='Fitted terms')
+         call scatter(series%w(:, k), series%a(:, k), s=22.0_wp, c=orange, label='Fitted terms')
          call title(axis(k), loc='left')
          call ylabel('Amplitude (km)')
-         call xlim(-300.0_wp, 18200.0_wp)
+         call xlim(-0.015_wp*top, top)
          call ylim(1.0_wp, 2.0e6_wp)
-         call xticks([(3000.0_wp*i, i=0, 6)], ['0    ', '3000 ', '6000 ', '9000 ', '12000', '15000', '18000'])
+         call xticks([(5000.0_wp*i, i=0, ubound(labels, 1))], labels)
          call recede()
-         if (k == 1) call legend(loc='upper left', ncol=2, frameon=.false.)
+         if (k == 1) call legend(loc='upper right', ncol=2, frameon=.false.)
       end do
       call xlabel('Frequency (rad/century)')
       call save(file, ok)
@@ -93,7 +102,7 @@ contains
       call title('Angle error by number of terms', loc='left')
       call xlabel('Terms per axis')
       call ylabel('Error (deg)')
-      call ylim(0.0_wp, 1.1_wp*maxval(errors%angle_max))
+      call set_yscale('log')
       if (size(errors) <= 20) call xticks(n)
       call recede()
       call legend(loc='upper right', frameon=.false.)

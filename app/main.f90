@@ -15,7 +15,9 @@ program generate
 
    character(len=:), allocatable :: kernel, start, end, output, plots
    integer :: n_terms
+   logical :: retune
    type(lunar_series) :: new, paper
+   type(lunar_series), allocatable :: fits(:)
    type(lunar_errors) :: paper_errors
    type(lunar_errors), allocatable :: errors(:)
    real(wp), allocatable :: t(:), x(:, :), t_check(:), x_check(:, :)
@@ -28,7 +30,8 @@ program generate
    end = '2120-01-01'
    output = ''
    plots = ''
-   n_terms = 7
+   n_terms = 20
+   retune = .true.
    call read_arguments()
 
    inquire (file=kernel, exist=ok)
@@ -42,12 +45,12 @@ program generate
    if (ok) call sample_moon(kernel, jd0, jd1, n_check, t_check, x_check, ok)
    if (.not. ok) call fail('cannot read the Moon''s positions for these dates from '//kernel)
 
-   new = fit_series(t, x, n_terms)
+   new = fit_series(t, x, n_terms, retune=retune, history=fits)
    paper = simpson_series()
 
    allocate (errors(n_terms))
    do i = 1, n_terms
-      errors(i) = series_errors(new%truncated(i), t_check, x_check)
+      errors(i) = series_errors(fits(i), t_check, x_check)
    end do
    paper_errors = series_errors(paper, t_check, x_check)
 
@@ -93,7 +96,9 @@ contains
                '  --kernel FILE     SPK kernel (default: data/de440s.bsp)', &
                '  --start DATE      first date, YYYY-MM-DD (default: 2020-01-01)', &
                '  --end DATE        last date, YYYY-MM-DD (default: 2120-01-01)', &
-               '  --terms N         terms per axis (default: 7)', &
+               '  --terms N         terms per axis (default: 20)', &
+               '  --retune yes|no   re-tune all terms after adding each one (default: yes);', &
+               '                    "no" is the method of Simpson (1999)', &
                '  --output FILE     write the coefficients as a Fortran module', &
                '  --plots FOLDER    write the plots into an existing folder'
             stop
@@ -106,6 +111,9 @@ contains
          case ('--end'); end = value
          case ('--output'); output = value
          case ('--plots'); plots = value
+         case ('--retune')
+            if (value /= 'yes' .and. value /= 'no') call fail('--retune must be yes or no')
+            retune = value == 'yes'
          case ('--terms')
             read (value, *, iostat=stat) n_terms
             if (stat /= 0 .or. n_terms < 1) call fail('--terms must be a positive integer')

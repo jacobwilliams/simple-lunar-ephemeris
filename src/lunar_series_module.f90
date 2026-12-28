@@ -79,8 +79,8 @@ contains
       v = v/sec_per_century
    end function velocity
 
-   !> The series with only its first `n` terms per axis. The fit finds the
-   !> terms one at a time, so this is also the fit with `n` terms.
+   !> The series with only its first `n` terms per axis, which are the largest
+   !> contributions. A new fit with `n` terms is slightly more accurate.
    pure function truncated(me, n) result(series)
       class(lunar_series), intent(in) :: me
       integer, intent(in) :: n  !! number of terms to keep

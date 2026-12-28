@@ -161,7 +161,21 @@ taken from another local project, and never committed.
     is missing, print a clear "skipped" message.
 - [x] **8. README.** Download, build, usage, results and plots.
 
-Later, if wanted: more terms per axis, or a joint refinement of all terms.
+## Follow-up: 20 terms and re-tuning
+
+Done after the steps above, which used 7 terms fitted one at a time:
+
+- [x] **Wider frequency scan.** It now goes up to 45,000 rad/century and uses
+      every point. The Moon has terms of up to 760 km above the old limit of
+      20,000, and skipping points made faster motion appear as false peaks.
+- [x] **Re-tuning.** All terms are adjusted together after each one is added. The
+      Z term 7 described under "Risks" no longer appears.
+- [x] **20 terms per axis by default.** The error is 0.039 deg rms and 0.172 deg
+      maximum over 2020 to 2120. It stayed between 0.039 and 0.045 deg rms in
+      the periods checked outside that span, between 1900 and 2149.
+
+The method, results and risks in the rest of this file describe the 7-term plan.
+The [README](README.md) describes the current state.
 
 ## Risks
 
